@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Spam Message Detector</title>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background-color: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        text-align: center;
+      }
+      h1 {
+        color: #2c3e50;
+      }
+      textarea {
+        width: 100%;
+        height: 120px;
+        padding: 10px;
+        font-size: 16px;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+      button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #2980b9;
+      }
+      .result {
+        margin-top: 20px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Spam Message Detector</h1>
+      <textarea id="message" placeholder="Type your message here..."></textarea>
+      <br />
+      <button onclick="predictSpam()">Check</button>
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      async function predictSpam() {
+        const message = document.getElementById("message").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!message.trim()) {
+          resultDiv.innerHTML = "Please enter a message.";
+          return;
+        }
+
+        resultDiv.innerHTML = "Checking...";
+
+        try {
+          const response = await fetch("http://localhost:5000/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ message }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            resultDiv.innerHTML = `❌ Error: ${data.error}`;
+          } else {
+            const label = data.prediction.toUpperCase();
+            const conf = data.confidence
+              ? ` (Confidence: ${(data.confidence * 100).toFixed(2)}%)`
+              : "";
+
+             const color = label === 'SPAM' ? 'red' : 'green';
+            resultDiv.innerHTML = `Prediction: <strong style="color:${color}">${label}</strong>${conf}`;
+          }
+        } catch (error) {
+          resultDiv.innerHTML = `❌ Failed to predict: ${error}`;
+        }
+      }
+    </script>
+  </body>
+</html>
